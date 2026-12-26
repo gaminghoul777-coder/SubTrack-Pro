@@ -845,7 +845,15 @@
       });
       updateJobPreview();
     }
-
+function calculateSplitJobMath(gross, parts, tip, payment, rate, cashAmount, creditAmount) {
+  const cash = Math.max(0, Number(cashAmount) || 0);
+  const credit = Math.max(0, Number(creditAmount) || 0);
+  const ccFee = +(credit - credit / 1.03).toFixed(2);
+  const netAfterDeductions = Math.max(0, gross - parts - ccFee);
+  const commission = +(netAfterDeductions * (rate / 100)).toFixed(2);
+  const balanceImpact = +((commission + tip) - cash).toFixed(2);
+  return { ccFee, netAfterDeductions, commission, balanceImpact };
+}
     function updateJobPreview() {
       const gross = parseFloat(document.getElementById('jobGross').value) || 0;
   const parts = parseFloat(document.getElementById('jobParts').value) || 0;
@@ -875,7 +883,11 @@
       const gross = parseFloat(document.getElementById('jobGross').value) || 0;
       const parts = parseFloat(document.getElementById('jobParts').value) || 0;
       const tip = parseFloat(document.getElementById('jobTip').value) || 0;
-      const math = calculateJobMath(gross, parts, tip, selectedPayment, selectedRate);
+     const splitCash = parseFloat(document.getElementById('splitCash')?.value) || 0;
+  const splitCredit = parseFloat(document.getElementById('splitCredit')?.value) || 0;
+  const math = selectedPayment === 'split'
+    ? calculateSplitJobMath(gross, parts, tip, selectedPayment, selectedRate, splitCash, splitCredit)
+    : calculateJobMath(gross, parts, tip, selectedPayment, selectedRate);
 
       if (editId) {
         const idx = state.jobs.findIndex(j => j.id === editId);
