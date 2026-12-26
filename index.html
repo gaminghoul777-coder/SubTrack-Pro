@@ -795,7 +795,7 @@
 
     // ==================== COMMISSION MATH ====================
     function calculateJobMath(gross, parts, tip, payment, rate) {
-    const ccFee = payment === 'credit' ? +((gross % 1) + Math.floor(Math.floor(gross) * 0.03)).toFixed(2) : 0;
+   const ccFee = payment === 'credit' ? +(gross - gross / 1.03).toFixed(2) : 0;
       const netAfterDeductions = gross - parts - ccFee;
       const commission = +(netAfterDeductions * (rate / 100)).toFixed(2);
       // Credit Card or Zelle: company collected money -> company owes you (commission + tip)
