@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SubTrack Pro — Subcontractor Finance</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Heebo', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg-app: #f1f5f9;
+      --bg-card: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+    }
+    html.dark {
+      --bg-app: #0b1120;
+      --bg-card: #131c31;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-color: #1e293b;
+    }
+    body {
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      font-family: 'Inter', 'Heebo', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .app-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 1.25rem;
+      box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.04);
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+    html.dark .app-card {
+      box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.35);
+    }
+    .input-field {
+      width: 100%;
+      padding: 0.7rem 0.9rem;
+      border-radius: 0.75rem;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .input-field:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+    }
+    .tab-active {
+      color: #2563eb;
+    }
+    html.dark .tab-active {
+      color: #60a5fa;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade { animation: fadeIn 0.22s ease-out; }
+  </style>
+</head>
+<body class="min-h-screen pb-24 md:pb-10">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-2xl shadow-xl font-semibold text-sm text-white bg-slate-900 dark:bg-blue-600 transition-all"></div>
+
+  <!-- Confirmation Modal (Never use alert/confirm) -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="app-card w-full max-w-sm p-6 animate-fade">
+      <h3 id="confirmTitle" class="text-lg font-bold mb-2">Confirm</h3>
+      <p id="confirmMessage" class="text-sm text-slate-500 dark:text-slate-400 mb-6"></p>
+      <div class="flex gap-3 justify-end">
+        <button id="confirmCancel" class="px-4 py-2.5 rounded-xl font-semibold text-sm border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Cancel</button>
+        <button id="confirmOk" class="px-5 py-2.5 rounded-xl font-semibold text-sm bg-blue-600 hover:bg-blue-700 text-white shadow-md transition">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-white/80 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center font-extrabold shadow-md">
+          ST
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-none">SubTrack Pro</h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5" data-i18n="appSubtitle">Subcontractor Finance</p>
+        </div>
+      </div>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden md:flex items-center gap-1 bg-slate-100 dark:bg-slate-800/70 p-1 rounded-xl">
+        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn-desktop px-3.5 py-1.5 rounded-lg text-sm font-semibold transition" data-i18n="navDashboard">Dashboard</button>
+        <button onclick="switchTab('jobs')" data-tab="jobs" class="nav-btn-desktop px-3.5 py-1.5 rounded-lg text-sm font-semibold transition" data-i18n="navJobs">Jobs</button>
+        <button onclick="switchTab('reimbursements')" data-tab="reimbursements" class="nav-btn-desktop px-3.5 py-1.5 rounded-lg text-sm font-semibold transition" data-i18n="navReimbursements">Reimbursements</button>
+        <button onclick="switchTab('fuel')" data-tab="fuel" class="nav-btn-desktop px-3.5 py-1.5 rounded-lg text-sm font-semibold transition" data-i18n="navFuel">Fuel</button>
+        <button onclick="switchTab('settings')" data-tab="settings" class="nav-btn-desktop px-3.5 py-1.5 rounded-lg text-sm font-semibold transition" data-i18n="navSettings">Settings</button>
+      </nav>
+
+      <!-- Header Controls: Lang & Theme -->
+      <div class="flex items-center gap-2">
+        <button id="langToggle" onclick="toggleLanguage()" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+          עברית
+        </button>
+        <button id="themeToggle" onclick="toggleTheme()" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition" aria-label="Toggle theme">
+          <svg id="iconSun" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          <svg id="iconMoon" class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-5xl mx-auto px-4 pt-5 space-y-6">
+
+    <!-- ==================== TAB 1: DASHBOARD ==================== -->
+    <section id="tab-dashboard" class="tab-section space-y-5 animate-fade">
+      <!-- Hero Balance Card -->
+      <div id="heroBalanceCard" class="rounded-3xl p-6 sm:p-7 text-white shadow-xl bg-gradient-to-br from-emerald-600 to-teal-700 transition-all">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <p class="text-xs sm:text-sm font-medium text-white/80 uppercase tracking-wider" data-i18n="openCompanyBalance">Open Company Balance</p>
+            <h2 id="heroBalanceValue" class="text-4xl sm:text-5xl font-extrabold tracking-tight mt-1 tabular-nums">$0.00</h2>
+            <p id="heroBalanceHint" class="text-xs sm:text-sm text-white/85 mt-1.5 font-medium"></p>
+          </div>
+          <div class="flex flex-wrap gap-2.5">
+            <button onclick="openRentalModal()" class="px-4 py-3 rounded-2xl bg-white/15 hover:bg-white/25 backdrop-blur-sm text-white font-bold text-sm border border-white/20 transition flex items-center gap-1.5">
+              <span>🚐</span> <span data-i18n="btnRentalQuick">-$250 Rental</span>
+            </button>
+            <button onclick="promptSettleBalance()" class="px-5 py-3 rounded-2xl bg-white text-slate-900 hover:bg-slate-100 font-bold text-sm shadow-lg transition flex items-center gap-1.5">
+              <span>✓</span> <span data-i18n="btnSettleBalance">Settle Balance</span>
+            </button>
+          </div>
+        </div>
+        <div class="mt-5 pt-4 border-t border-white/20 flex flex-wrap gap-x-6 gap-y-2 text-xs text-white/90">
+          <span><span data-i18n="unsettledJobsCount">Unsettled items</span>: <strong id="unsettledCountBadge">0</strong></span>
+          <span><span data-i18n="openReimbPreview">Open Reimbursements</span>: <strong id="heroReimbValue">$0.00</strong></span>
+        </div>
+      </div>
+
+      <!-- Timeframe Filter -->
+      <div class="flex items-center justify-between flex-wrap gap-3">
+        <h3 class="text-base font-bold" data-i18n="summaryTitle">Performance Summary</h3>
+        <div class="flex bg-slate-200/70 dark:bg-slate-800 p-1 rounded-xl gap-1">
+          <button onclick="setTimeframe('daily')" data-tf="daily" class="tf-btn px-3 py-1.5 rounded-lg text-xs font-bold transition" data-i18n="tfDaily">Daily</button>
+          <button onclick="setTimeframe('weekly')" data-tf="weekly" class="tf-btn px-3 py-1.5 rounded-lg text-xs font-bold transition" data-i18n="tfWeekly">Weekly</button>
+          <button onclick="setTimeframe('monthly')" data-tf="monthly" class="tf-btn px-3 py-1.5 rounded-lg text-xs font-bold transition" data-i18n="tfMonthly">Monthly</button>
+          <button onclick="setTimeframe('yearly')" data-tf="yearly" class="tf-btn px-3 py-1.5 rounded-lg text-xs font-bold transition" data-i18n="tfYearly">Yearly</button>
+        </div>
+      </div>
+
+      <!-- KPI Grid -->
+      <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+        <div class="app-card p-4">
+          <p class="text-xs font-semibold text-slate-500 dark:text-slate-400" data-i18n="kpiCommission">Net Commission</p>
+          <p id="kpiCommission" class="text-2xl font-extrabold mt-1 text-emerald-600 dark:text-emerald-400 tabular-nums">$0.00</p>
+        </div>
+        <div class="app-card p-4">
+          <p class="text-xs font-semibold text-slate-500 dark:text-slate-400" data-i18n="kpiGross">Gross Revenue</p>
+          <p id="kpiGross" class="text-2xl font-extrabold mt-1 tabular-nums">$0.00</p>
+        </div>
+        <div class="app-card p-4">
+          <p class="text-xs font-semibold text-slate-500 dark:text-slate-400" data-i18n="kpiTips">Tips (100% Yours)</p>
+          <p id="kpiTips" class="text-2xl font-extrabold mt-1 text-blue-600 dark:text-blue-400 tabular-nums">$0.00</p>
+        </div>
+        <div class="app-card p-4">
+          <p class="text-xs font-semibold text-slate-500 dark:text-slate-400" data-i18n="kpiParts">Parts Cost</p>
+          <p id="kpiParts" class="text-2xl font-extrabold mt-1 text-slate-700 dark:text-slate-200 tabular-nums">$0.00</p>
+        </div>
+        <div class="app-card p-4">
+          <p class="text-xs font-semibold text-slate-500 dark:text-slate-400" data-i18n="kpiCCFees">CC Fees (3%)</p>
+          <p id="kpiCCFees" class="text-2xl font-extrabold mt-1 text-amber-600 dark:text-amber-400 tabular-nums">$0.00</p>
+        </div>
+        <div class="app-card p-4">
+          <p class="text-xs font-semibold text-slate-500 dark:text-slate-400" data-i18n="kpiRental">Vehicle Rental</p>
+          <p id="kpiRental" class="text-2xl font-extrabold mt-1 text-rose-600 dark:text-rose-400 tabular-nums">$0.00</p>
+        </div>
+      </div>
+
+      <!-- Quick Add Job CTA & Recent Activity -->
+      <div class="app-card p-5">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-bold text-sm" data-i18n="recentActivity">Recent Jobs & Deductions</h3>
+          <button onclick="switchTab('jobs')" class="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline" data-i18n="viewAll">View all →</button>
+        </div>
+        <div id="recentActivityList" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: JOBS ==================== -->
+    <section id="tab-jobs" class="tab-section hidden space-y-5 animate-fade">
+      <!-- Add / Edit Job Form -->
+      <div class="app-card p-5 sm:p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h2 id="jobFormTitle" class="text-lg font-extrabold" data-i18n="addJobTitle">Log New Job</h2>
+          <button id="cancelEditJobBtn" onclick="resetJobForm()" class="hidden text-xs font-bold text-slate-500 hover:text-slate-700 dark:hover:text-slate-300" data-i18n="cancelEdit">Cancel Edit</button>
+        </div>
+
+        <form id="jobForm" onsubmit="saveJob(event)" class="space-y-4">
+          <input type="hidden" id="editJobId" value="" />
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1" data-i18n="lblDate">Date</label>
+              <input type="date" id="jobDate" class="input-field" required />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1" data-i18n="lblCustomer">Customer Name</label>
+              <input type="text" id="jobCustomer" class="input-field" placeholder="John Doe" required />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1" data-i18n="lblDescription">Job Description (Optional)</label>
+            <input type="text" id="jobDesc" class="input-field" placeholder="Service / repair notes..." />
+          </div>
+
+          <div class="grid grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1" data-i18n="lblGross">Gross ($)</label>
+              <input type="number" step="0.01" min="0" id="jobGross" class="input-field font-bold" placeholder="0.00" required oninput="updateJobPreview()" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1" data-i18n="lblParts">Parts ($)</label>
+              <input type="number" step="0.01" min="0" id="jobParts" class="input-field" placeholder="0.00" value="0" oninput="updateJobPreview()" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1" data-i18n="lblTip">Tip ($)</label>
+              <input type="number" step="0.01" min="0" id="jobTip" class="input-field" placeholder="0.00" value="0" oninput="updateJobPreview()" />
+            </div>
+          </div>
+
+          <!-- Payment Method & Commission Rate -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5" data-i18n="lblPaymentMethod">Payment Method</label>
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" onclick="selectPayment('credit')" data-pay="credit" class="pay-btn py-2.5 px-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 transition" data-i18n="payCredit">Credit (3%)</button>
+                <button type="button" onclick="selectPayment('zelle')" data-pay="zelle" class="pay-btn py-2.5 px-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 transition" data-i18n="payZelle">Zelle</button>
+                <button type="button" onclick="selectPayment('cash')" data-pay="cash" class="pay-btn py-2.5 px-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 transition" data-i18n="payCash">Cash</button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5" data-i18n="lblCommRate">Commission Rate (%)</label>
+              <div class="flex gap-2">
+                <button type="button" onclick="selectRate(30)" data-rate="30" class="rate-btn flex-1 py-2.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 transition">30%</button>
+                <button type="button" onclick="selectRate(50)" data-rate="50" class="rate-btn flex-1 py-2.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 transition">50%</button>
+                <input type="number" step="1" min="0" max="100" id="jobRateCustom" class="input-field !w-20 text-center font-bold text-xs" value="30" oninput="onCustomRateInput()" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Calculation Preview -->
+          <div class="rounded-2xl p-4 bg-slate-100 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/80 grid grid-cols-3 gap-2 text-center">
+            <div>
+              <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400" data-i18n="prevCCFee">CC Fee (3%)</p>
+              <p id="prevCCFee" class="text-sm sm:text-base font-extrabold text-amber-600 dark:text-amber-400 tabular-nums mt-0.5">$0.00</p>
+            </div>
+            <div>
+              <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400" data-i18n="prevComm">Your Commission</p>
+              <p id="prevComm" class="text-sm sm:text-base font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums mt-0.5">$0.00</p>
+            </div>
+            <div>
+              <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400" data-i18n="prevBalanceImpact">Balance Impact</p>
+              <p id="prevImpact" class="text-sm sm:text-base font-extrabold text-blue-600 dark:text-blue-400 tabular-nums mt-0.5">+$0.00</p>
+            </div>
+          </div>
+
+          <div class="flex gap-2.5">
+            <button type="submit" id="saveJobBtn" class="flex-1 py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-lg shadow-blue-600/20 transition" data-i18n="btnSaveJob">Save Job</button>
+            <button type="button" onclick="openRentalModal()" class="px-4 py-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800/60 font-bold text-sm transition" data-i18n="btnRentalQuick">-$250 Rental</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Filter & Search -->
+      <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+        <input type="text" id="jobSearch" class="input-field sm:max-w-xs" placeholder="Search customer or note..." oninput="renderJobsList()" />
+        <div class="flex bg-slate-200/70 dark:bg-slate-800 p-1 rounded-xl gap-1">
+          <button onclick="setJobFilter('all')" data-jf="all" class="jf-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-bold transition" data-i18n="filterAll">All</button>
+          <button onclick="setJobFilter('unsettled')" data-jf="unsettled" class="jf-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-bold transition" data-i18n="filterUnsettled">Unsettled</button>
+          <button onclick="setJobFilter('settled')" data-jf="settled" class="jf-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-bold transition" data-i18n="filterSettled">Settled</button>
+        </div>
+      </div>
+
+      <!-- Jobs List -->
+      <div id="jobsList" class="space-y-3"></div>
+    </section>
+
+    <!-- ==================== TAB 3: REIMBURSEMENTS ==================== -->
+    <section id="tab-reimbursements" class="tab-section hidden space-y-5 animate-fade">
+      <!-- Reimbursement Balance Card -->
+      <div class="rounded-3xl p-6 text-white shadow-lg bg-gradient-to-br from-indigo-600 to-purple-700">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <p class="text-xs font-medium text-white/80 uppercase tracking-wider" data-i18n="openReimbBalance">Open Reimbursements Balance</p>
+            <h2 id="reimbBalanceValue" class="text-4xl font-extrabold mt-1 tabular-nums">$0.00</h2>
+            <p class="text-xs text-white/80 mt-1" data-i18n="reimbNote">Separate from jobs & commissions balance</p>
+          </div>
+          <button onclick="promptSettleReimbursements()" class="px-5 py-3 rounded-2xl bg-white text-slate-900 hover:bg-slate-100 font-bold text-sm shadow-md transition" data-i18n="btnSettleReimb">✓ Settle Reimbursements</button>
+        </div>
+      </div>
+
+      <!-- Add Reimbursement Form -->
+      <div class="app-card p-5">
+        <h3 class="text-base font-extrabold mb-3" data-i18n="addReimbTitle">Add Business Expense</h3>
+        <form onsubmit="saveReimbursement(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <input type="date" id="reimbDate" class="input-field" required />
+          <input type="text" id="reimbTitle" class="input-field sm:col-span-2" placeholder="Car maintenance, tools, supplies..." required />
+          <input type="number" step="0.01" min="0.01" id="reimbAmount" class="input-field font-bold" placeholder="$0.00" required />
+          <button type="submit" class="sm:col-span-4 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition" data-i18n="btnSaveReimb">Add Expense</button>
+        </form>
+      </div>
+
+      <!-- Reimbursements List -->
+      <div id="reimbList" class="space-y-3"></div>
+    </section>
+
+    <!-- ==================== TAB 4: FUEL LOG ==================== -->
+    <section id="tab-fuel" class="tab-section hidden space-y-5 animate-fade">
+      <div class="rounded-3xl p-6 text-white shadow-lg bg-gradient-to-br from-slate-800 to-slate-900 dark:from-slate-800 dark:to-black border border-slate-700">
+        <div class="flex items-center justify-between flex-wrap gap-3">
+          <div>
+            <p class="text-xs font-medium text-slate-300 uppercase tracking-wider" data-i18n="fuelTotalLabel">Total Fuel Spent (This Month)</p>
+            <h2 id="fuelMonthTotal" class="text-4xl font-extrabold mt-1 tabular-nums">$0.00</h2>
+            <p class="text-xs text-slate-400 mt-1" data-i18n="fuelSeparateNote">Tracked separately — does NOT affect company balance</p>
+          </div>
+          <div class="text-right">
+            <p class="text-xs text-slate-400" data-i18n="fuelAllTime">All Time</p>
+            <p id="fuelAllTimeTotal" class="text-xl font-bold text-amber-400 tabular-nums">$0.00</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Add Fuel Form -->
+      <div class="app-card p-5">
+        <h3 class="text-base font-extrabold mb-3" data-i18n="addFuelTitle">Log Fill-Up</h3>
+        <form onsubmit="saveFuel(event)" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <input type="date" id="fuelDate" class="input-field col-span-2 sm:col-span-1" required />
+          <input type="number" step="0.01" min="0.01" id="fuelCost" class="input-field font-bold" placeholder="Cost ($)" required />
+          <input type="number" step="0.01" min="0" id="fuelGallons" class="input-field" placeholder="Gallons" />
+          <input type="number" step="1" min="0" id="fuelOdo" class="input-field" placeholder="Odometer (opt)" />
+          <input type="text" id="fuelNotes" class="input-field col-span-2 sm:col-span-3" placeholder="Station / notes (optional)" />
+          <button type="submit" class="col-span-2 sm:col-span-1 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-sm transition" data-i18n="btnSaveFuel">Log Fuel</button>
+        </form>
+      </div>
+
+      <!-- Fuel List -->
+      <div id="fuelList" class="space-y-3"></div>
+    </section>
+
+    <!-- ==================== TAB 5: SETTINGS & BACKUP ==================== -->
+    <section id="tab-settings" class="tab-section hidden space-y-5 animate-fade">
+      <div class="app-card p-5 sm:p-6 space-y-4">
+        <h2 class="text-lg font-extrabold" data-i18n="backupTitle">Backup & External SSD Export</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="backupDesc">All data is saved locally on this device. Export a full JSON backup to store safely on your external SSD, or export Jobs to CSV for Excel.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <button onclick="exportJSON()" class="py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm transition" data-i18n="btnExportJSON">⬇ Export JSON Backup</button>
+          <label class="py-3 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 font-bold text-sm text-center cursor-pointer transition">
+            <span data-i18n="btnImportJSON">⬆ Import JSON Backup</span>
+            <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
+          </label>
+          <button onclick="exportJobsCSV()" class="py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition" data-i18n="btnExportCSV">📊 Export Jobs CSV</button>
+        </div>
+      </div>
+
+      <div class="app-card p-5 sm:p-6">
+        <h3 class="text-base font-extrabold mb-3" data-i18n="settlementHistoryTitle">Settlement History</h3>
+        <div id="settlementHistoryList" class="space-y-2.5"></div>
+      </div>
+
+      <div class="app-card p-5 sm:p-6 border-rose-200 dark:border-rose-900/50">
+        <h3 class="text-base font-extrabold text-rose-600 dark:text-rose-400 mb-2" data-i18n="dangerZone">Danger Zone</h3>
+        <button onclick="promptClearAll()" class="px-4 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800 font-bold text-sm hover:bg-rose-100 transition" data-i18n="btnClearAll">Reset All App Data</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Vehicle Rental Quick Modal -->
+  <div id="rentalModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="app-card w-full max-w-sm p-6 animate-fade">
+      <h3 class="text-lg font-extrabold mb-1" data-i18n="rentalModalTitle">Log Weekly Vehicle Rental</h3>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mb-4" data-i18n="rentalModalDesc">Deducts from your open company balance.</p>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 mb-1" data-i18n="lblDate">Date</label>
+          <input type="date" id="rentalDate" class="input-field" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 mb-1" data-i18n="lblAmount">Amount ($)</label>
+          <input type="number" step="0.01" id="rentalAmount" class="input-field font-bold text-rose-600" value="250" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 mb-1" data-i18n="lblNote">Note</label>
+          <input type="text" id="rentalNote" class="input-field" value="Weekly Vehicle Rental" />
+        </div>
+      </div>
+      <div class="flex gap-2.5 mt-5 justify-end">
+        <button onclick="closeRentalModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold border border-slate-200 dark:border-slate-700" data-i18n="cancel">Cancel</button>
+        <button onclick="saveRental()" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-rose-600 hover:bg-rose-700 text-white" data-i18n="btnLogDeduction">Log Deduction</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-2 pb-safe">
+    <div class="grid grid-cols-5 h-16">
+      <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn-mobile flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold text-slate-500">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        <span data-i18n="navDashboard">Dashboard</span>
+      </button>
+      <button onclick="switchTab('jobs')" data-tab="jobs" class="nav-btn-mobile flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold text-slate-500">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+        <span data-i18n="navJobs">Jobs</span>
+      </button>
+      <button onclick="switchTab('reimbursements')" data-tab="reimbursements" class="nav-btn-mobile flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold text-slate-500">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span data-i18n="navReimbursementsShort">Expenses</span>
+      </button>
+      <button onclick="switchTab('fuel')" data-tab="fuel" class="nav-btn-mobile flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold text-slate-500">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        <span data-i18n="navFuel">Fuel</span>
+      </button>
+      <button onclick="switchTab('settings')" data-tab="settings" class="nav-btn-mobile flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold text-slate-500">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span data-i18n="navSettings">Settings</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    // ==================== STATE & STORAGE ====================
+    const STORAGE_KEY = 'subtrack_pro_v1';
+    const PREFS_KEY = 'subtrack_pro_prefs_v1';
+
+    let state = {
+      jobs: [],            // { id, type: 'job'|'rental', date, customer, desc, gross, parts, tip, payment, rate, ccFee, commission, balanceImpact, settled, settledAt }
+      reimbursements: [],  // { id, date, title, amount, settled, settledAt }
+      fuel: [],            // { id, date, cost, gallons, odo, notes }
+      settlements: []      // { id, kind: 'balance'|'reimbursements', amount, count, date }
+    };
+
+    let prefs = {
+      lang: 'en',
+      theme: 'dark'
+    };
+
+    let currentTab = 'dashboard';
+    let currentTimeframe = 'weekly';
+    let currentJobFilter = 'all';
+    let selectedPayment = 'credit';
+    let selectedRate = 30;
+    let confirmCallback = null;
+
+    // ==================== TRANSLATIONS (EN / HE) ====================
+    const i18n = {
+      en: {
+        appSubtitle: 'Subcontractor Finance',
+        navDashboard: 'Dashboard',
+        navJobs: 'Jobs',
+        navReimbursements: 'Reimbursements',
+        navReimbursementsShort: 'Expenses',
+        navFuel: 'Fuel',
+        navSettings: 'Settings',
+        openCompanyBalance: 'Open Company Balance',
+        hintOwedToYou: 'Company owes you this amount',
+        hintYouOwe: 'You owe the company this amount',
+        hintEven: 'All settled — balance is $0.00',
+        btnRentalQuick: '-$250 Rental',
+        btnSettleBalance: 'Settle Balance',
+        unsettledJobsCount: 'Unsettled items',
+        openReimbPreview: 'Open Reimbursements',
+        summaryTitle: 'Performance Summary',
+        tfDaily: 'Daily',
+        tfWeekly: 'Weekly',
+        tfMonthly: 'Monthly',
+        tfYearly: 'Yearly',
+        kpiCommission: 'Net Commission',
+        kpiGross: 'Gross Revenue',
+        kpiTips: 'Tips (100% Yours)',
+        kpiParts: 'Parts Cost',
+        kpiCCFees: 'CC Fees (3%)',
+        kpiRental: 'Vehicle Rental',
+        recentActivity: 'Recent Jobs & Deductions',
+        viewAll: 'View all →',
+        addJobTitle: 'Log New Job',
+        editJobTitle: 'Edit Job',
+        cancelEdit: 'Cancel Edit',
+        lblDate: 'Date',
+        lblCustomer: 'Customer Name',
+        lblDescription: 'Job Description (Optional)',
+        lblGross: 'Gross ($)',
+        lblParts: 'Parts ($)',
+        lblTip: 'Tip ($)',
+        lblPaymentMethod: 'Payment Method',
+        payCredit: 'Credit (3%)',
+        payZelle: 'Zelle',
+        payCash: 'Cash',
+        lblCommRate: 'Commission Rate (%)',
+        prevCCFee: 'CC Fee (3%)',
+        prevComm: 'Your Commission',
+        prevBalanceImpact: 'Balance Impact',
+        btnSaveJob: 'Save Job',
+        btnUpdateJob: 'Update Job',
+        filterAll: 'All',
+        filterUnsettled: 'Unsettled',
+        filterSettled: 'Settled',
+        openReimbBalance: 'Open Reimbursements Balance',
+        reimbNote: 'Separate from jobs & commissions balance',
+        btnSettleReimb: '✓ Settle Reimbursements',
+        addReimbTitle: 'Add Business Expense',
+        btnSaveReimb: 'Add Expense',
+        fuelTotalLabel: 'Total Fuel Spent (This Month)',
+        fuelSeparateNote: 'Tracked separately — does NOT affect company balance',
+        fuelAllTime: 'All Time',
+        addFuelTitle: 'Log Fill-Up',
+        btnSaveFuel: 'Log Fuel',
+        backupTitle: 'Backup & External SSD Export',
+        backupDesc: 'All data is saved locally on this device. Export a full JSON backup to store safely on your external SSD, or export Jobs to CSV for Excel.',
+        btnExportJSON: '⬇ Export JSON Backup',
+        btnImportJSON: '⬆ Import JSON Backup',
+        btnExportCSV: '📊 Export Jobs CSV',
+        settlementHistoryTitle: 'Settlement History',
+        dangerZone: 'Danger Zone',
+        btnClearAll: 'Reset All App Data',
+        rentalModalTitle: 'Log Weekly Vehicle Rental',
+        rentalModalDesc: 'Deducts from your open company balance.',
+        lblAmount: 'Amount ($)',
+        lblNote: 'Note',
+        cancel: 'Cancel',
+        btnLogDeduction: 'Log Deduction',
+        settledBadge: 'Settled',
+        unsettledBadge: 'Open',
+        noItems: 'No entries yet.',
+        toastSaved: 'Saved successfully!',
+        toastDeleted: 'Entry deleted.',
+        toastSettled: 'Balance settled!',
+        toastImported: 'Backup restored successfully!'
+      },
+      he: {
+        appSubtitle: 'ניהול הכנסות קבלן משנה',
+        navDashboard: 'ראשי',
+        navJobs: 'עבודות',
+        navReimbursements: 'הוצאות והחזרים',
+        navReimbursementsShort: 'החזרים',
+        navFuel: 'דלק',
+        navSettings: 'הגדרות',
+        openCompanyBalance: 'יתרה פתוחה מול החברה',
+        hintOwedToYou: 'החברה חייבת לך את הסכום הזה',
+        hintYouOwe: 'אתה חייב לחברה את הסכום הזה',
+        hintEven: 'הכל מיושר — היתרה עומדת על $0.00',
+        btnRentalQuick: 'השכרת רכב -$250',
+        btnSettleBalance: 'בצע התחשבנות',
+        unsettledJobsCount: 'רשומות פתוחות',
+        openReimbPreview: 'החזרים פתוחים',
+        summaryTitle: 'סיכום ביצועים',
+        tfDaily: 'יומי',
+        tfWeekly: 'שבועי',
+        tfMonthly: 'חודשי',
+        tfYearly: 'שנתי',
+        kpiCommission: 'עמלה נטו',
+        kpiGross: 'מחזור ברוטו',
+        kpiTips: 'טיפים (100% שלך)',
+        kpiParts: 'עלות חלקים',
+        kpiCCFees: 'עמלות אשראי (3%)',
+        kpiRental: 'השכרת רכב',
+        recentActivity: 'עבודות וניכויים אחרונים',
+        viewAll: 'הצג הכל ←',
+        addJobTitle: 'הוספת עבודה חדשה',
+        editJobTitle: 'עריכת עבודה',
+        cancelEdit: 'ביטול עריכה',
+        lblDate: 'תאריך',
+        lblCustomer: 'שם לקוח',
+        lblDescription: 'תיאור העבודה (אופציונלי)',
+        lblGross: 'סכום עסקה ($)',
+        lblParts: 'חלקים ($)',
+        lblTip: 'טיפ ($)',
+        lblPaymentMethod: 'אמצעי תשלום',
+        payCredit: 'אשראי (3%)',
+        payZelle: 'Zelle',
+        payCash: 'מזומן',
+        lblCommRate: 'אחוז עמלה (%)',
+        prevCCFee: 'עמלת אשראי (3%)',
+        prevComm: 'העמלה שלך',
+        prevBalanceImpact: 'שינוי ביתרה',
+        btnSaveJob: 'שמור עבודה',
+        btnUpdateJob: 'עדכן עבודה',
+        filterAll: 'הכל',
+        filterUnsettled: 'פתוח',
+        filterSettled: 'סולק',
+        openReimbBalance: 'יתרת החזרי הוצאות פתוחה',
+        reimbNote: 'נפרד מיתרת העבודות והעמלות',
+        btnSettleReimb: '✓ התחשבנות החזרים',
+        addReimbTitle: 'הוספת הוצאה עסקית',
+        btnSaveReimb: 'הוסף הוצאה',
+        fuelTotalLabel: 'סה״כ דלק (החודש)',
+        fuelSeparateNote: 'מעקב בצד — לא משנה את היתרה מול החברה',
+        fuelAllTime: 'מצטבר',
+        addFuelTitle: 'תיעוד תדלוק',
+        btnSaveFuel: 'שמור תדלוק',
+        backupTitle: 'גיבוי וייצוא לכונן חיצוני (SSD)',
+        backupDesc: 'כל המידע נשמר מקומית במכשיר. ניתן לייצא קובץ JSON מלא לגיבוי או CSV לאקסל.',
+        btnExportJSON: '⬇ ייצוא גיבוי JSON',
+        btnImportJSON: '⬆ ייבוא גיבוי JSON',
+        btnExportCSV: '📊 ייצוא עבודות CSV',
+        settlementHistoryTitle: 'היסטוריית התחשבנויות',
+        dangerZone: 'אזור מסוכן',
+        btnClearAll: 'איפוס כל נתוני האפליקציה',
+        rentalModalTitle: 'תיעוד השכרת רכב שבועית',
+        rentalModalDesc: 'יורד ישירות מהיתרה הפתוחה שלך מול החברה.',
+        lblAmount: 'סכום ($)',
+        lblNote: 'הערה',
+        cancel: 'ביטול',
+        btnLogDeduction: 'רשום ניכוי',
+        settledBadge: 'סולק',
+        unsettledBadge: 'פתוח',
+        noItems: 'אין רשומות עדיין.',
+        toastSaved: 'נשמר בהצלחה!',
+        toastDeleted: 'הרשומה נמחקה.',
+        toastSettled: 'היתרה אופסה והתחשבנות נרשמה!',
+        toastImported: 'הגיבוי שוחזר בהצלחה!'
+      }
+    };
+
+    // ==================== INIT ====================
+    function init() {
+      loadPrefs();
+      loadState();
+      setTodayInputs();
+      applyTheme();
+      applyLanguage();
+      selectPayment('credit');
+      selectRate(30);
+      switchTab('dashboard');
+      setTimeframe('weekly');
+      setJobFilter('all');
+      updateJobPreview();
+    }
+
+    function loadPrefs() {
+      try {
+        const raw = localStorage.getItem(PREFS_KEY);
+        if (raw) prefs = { ...prefs, ...JSON.parse(raw) };
+      } catch (e) {}
+    }
+
+    function savePrefs() {
+      localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = {
+            jobs: Array.isArray(parsed.jobs) ? parsed.jobs : [],
+            reimbursements: Array.isArray(parsed.reimbursements) ? parsed.reimbursements : [],
+            fuel: Array.isArray(parsed.fuel) ? parsed.fuel : [],
+            settlements: Array.isArray(parsed.settlements) ? parsed.settlements : []
+          };
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+    }
+
+    function todayISO() {
+      const d = new Date();
+      return d.toISOString().split('T')[0];
+    }
+
+    function setTodayInputs() {
+      const t = todayISO();
+      ['jobDate', 'reimbDate', 'fuelDate', 'rentalDate'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && !el.value) el.value = t;
+      });
+    }
+
+    // ==================== THEME & LANGUAGE ====================
+    function applyTheme() {
+      document.documentElement.classList.toggle('dark', prefs.theme === 'dark');
+    }
+
+    function toggleTheme() {
+      prefs.theme = prefs.theme === 'dark' ? 'light' : 'dark';
+      savePrefs();
+      applyTheme();
+    }
+
+    function applyLanguage() {
+      const isHe = prefs.lang === 'he';
+      document.documentElement.lang = prefs.lang;
+      document.documentElement.dir = isHe ? 'rtl' : 'ltr';
+      document.getElementById('langToggle').textContent = isHe ? 'English' : 'עברית';
+      const dict = i18n[prefs.lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+      renderAll();
+    }
+
+    function toggleLanguage() {
+      prefs.lang = prefs.lang === 'en' ? 'he' : 'en';
+      savePrefs();
+      applyLanguage();
+    }
+
+    // ==================== HELPERS ====================
+    function fmtUSD(num) {
+      const abs = Math.abs(num || 0);
+      const str = abs.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return (num < 0 ? '-$' : '$') + str;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function openConfirm(title, message, onOk) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      confirmCallback = onOk;
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    document.getElementById('confirmCancel').onclick = () => {
+      document.getElementById('confirmModal').classList.add('hidden');
+      confirmCallback = null;
+    };
+    document.getElementById('confirmOk').onclick = () => {
+      document.getElementById('confirmModal').classList.add('hidden');
+      if (confirmCallback) confirmCallback();
+      confirmCallback = null;
+    };
+
+    // ==================== NAVIGATION ====================
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn-desktop').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = active
+          ? 'nav-btn-desktop px-3.5 py-1.5 rounded-lg text-sm font-bold bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm transition'
+          : 'nav-btn-desktop px-3.5 py-1.5 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
+      });
+
+      document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.classList.toggle('tab-active', active);
+        btn.classList.toggle('text-slate-500', !active);
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderAll();
+    }
+
+    // ==================== COMMISSION MATH ====================
+    function calculateJobMath(gross, parts, tip, payment, rate) {
+      const ccFee = payment === 'credit' ? +(gross * 0.03).toFixed(2) : 0;
+      const netAfterDeductions = gross - parts - ccFee;
+      const commission = +(netAfterDeductions * (rate / 100)).toFixed(2);
+      // Credit Card or Zelle: company collected money -> company owes you (commission + tip)
+      // Cash: you collected (gross + tip) directly -> you owe company (gross - commission)
+      const balanceImpact = (payment === 'cash')
+        ? +(-(gross - commission)).toFixed(2)
+        : +(commission + tip).toFixed(2);
+      return { ccFee, netAfterDeductions, commission, balanceImpact };
+    }
+
+    function selectPayment(method) {
+      selectedPayment = method;
+      document.querySelectorAll('.pay-btn').forEach(btn => {
+        const active = btn.dataset.pay === method;
+        btn.className = active
+          ? 'pay-btn py-2.5 px-2 rounded-xl text-xs font-bold border-2 border-blue-600 bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 transition'
+          : 'pay-btn py-2.5 px-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 transition';
+      });
+      updateJobPreview();
+    }
+
+    function selectRate(rate) {
+      selectedRate = rate;
+      document.getElementById('jobRateCustom').value = rate;
+      document.querySelectorAll('.rate-btn').forEach(btn => {
+        const active = Number(btn.dataset.rate) === rate;
+        btn.className = active
+          ? 'rate-btn flex-1 py-2.5 rounded-xl text-xs font-bold border-2 border-emerald-600 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 transition'
+          : 'rate-btn flex-1 py-2.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 transition';
+      });
+      updateJobPreview();
+    }
+
+    function onCustomRateInput() {
+      const val = parseFloat(document.getElementById('jobRateCustom').value) || 0;
+      selectedRate = Math.min(100, Math.max(0, val));
+      document.querySelectorAll('.rate-btn').forEach(btn => {
+        const active = Number(btn.dataset.rate) === selectedRate;
+        btn.className = active
+          ? 'rate-btn flex-1 py-2.5 rounded-xl text-xs font-bold border-2 border-emerald-600 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 transition'
+          : 'rate-btn flex-1 py-2.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 transition';
+      });
+      updateJobPreview();
+    }
+
+    function updateJobPreview() {
+      const gross = parseFloat(document.getElementById('jobGross').value) || 0;
+      const parts = parseFloat(document.getElementById('jobParts').value) || 0;
+      const tip = parseFloat(document.getElementById('jobTip').value) || 0;
+      const res = calculateJobMath(gross, parts, tip, selectedPayment, selectedRate);
+
+      document.getElementById('prevCCFee').textContent = fmtUSD(res.ccFee);
+      document.getElementById('prevComm').textContent = fmtUSD(res.commission);
+      const impactEl = document.getElementById('prevImpact');
+      impactEl.textContent = (res.balanceImpact >= 0 ? '+' : '') + fmtUSD(res.balanceImpact);
+      impactEl.className = res.balanceImpact >= 0
+        ? 'text-sm sm:text-base font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums mt-0.5'
+        : 'text-sm sm:text-base font-extrabold text-rose-600 dark:text-rose-400 tabular-nums mt-0.5';
+    }
+
+    // ==================== JOBS CRUD ====================
+    function saveJob(e) {
+      e.preventDefault();
+      const editId = document.getElementById('editJobId').value;
+      const date = document.getElementById('jobDate').value;
+      const customer = document.getElementById('jobCustomer').value.trim();
+      const desc = document.getElementById('jobDesc').value.trim();
+      const gross = parseFloat(document.getElementById('jobGross').value) || 0;
+      const parts = parseFloat(document.getElementById('jobParts').value) || 0;
+      const tip = parseFloat(document.getElementById('jobTip').value) || 0;
+      const math = calculateJobMath(gross, parts, tip, selectedPayment, selectedRate);
+
+      if (editId) {
+        const idx = state.jobs.findIndex(j => j.id === editId);
+        if (idx !== -1) {
+          state.jobs[idx] = {
+            ...state.jobs[idx],
+            date, customer, desc, gross, parts, tip,
+            payment: selectedPayment,
+            rate: selectedRate,
+            ...math
+          };
+        }
+      } else {
+        state.jobs.unshift({
+          id: 'job_' + Date.now(),
+          type: 'job',
+          date, customer, desc, gross, parts, tip,
+          payment: selectedPayment,
+          rate: selectedRate,
+          ...math,
+          settled: false,
+          settledAt: null
+        });
+      }
+
+      resetJobForm();
+      saveState();
+      showToast(i18n[prefs.lang].toastSaved);
+    }
+
+    function editJob(id) {
+      const job = state.jobs.find(j => j.id === id);
+      if (!job || job.type === 'rental') return;
+      document.getElementById('editJobId').value = job.id;
+      document.getElementById('jobDate').value = job.date;
+      document.getElementById('jobCustomer').value = job.customer;
+      document.getElementById('jobDesc').value = job.desc || '';
+      document.getElementById('jobGross').value = job.gross;
+      document.getElementById('jobParts').value = job.parts;
+      document.getElementById('jobTip').value = job.tip;
+      selectPayment(job.payment);
+      selectRate(job.rate);
+      document.getElementById('jobFormTitle').textContent = i18n[prefs.lang].editJobTitle;
+      document.getElementById('saveJobBtn').textContent = i18n[prefs.lang].btnUpdateJob;
+      document.getElementById('cancelEditJobBtn').classList.remove('hidden');
+      switchTab('jobs');
+    }
+
+    function resetJobForm() {
+      document.getElementById('editJobId').value = '';
+      document.getElementById('jobForm').reset();
+      document.getElementById('jobDate').value = todayISO();
+      document.getElementById('jobParts').value = '0';
+      document.getElementById('jobTip').value = '0';
+      selectPayment('credit');
+      selectRate(30);
+      document.getElementById('jobFormTitle').textContent = i18n[prefs.lang].addJobTitle;
+      document.getElementById('saveJobBtn').textContent = i18n[prefs.lang].btnSaveJob;
+      document.getElementById('cancelEditJobBtn').classList.add('hidden');
+      updateJobPreview();
+    }
+
+    function deleteJob(id) {
+      openConfirm('Delete Entry', 'Are you sure you want to remove this entry?', () => {
+        state.jobs = state.jobs.filter(j => j.id !== id);
+        saveState();
+        showToast(i18n[prefs.lang].toastDeleted);
+      });
+    }
+
+    // ==================== RENTAL DEDUCTION ====================
+    function openRentalModal() {
+      document.getElementById('rentalDate').value = todayISO();
+      document.getElementById('rentalModal').classList.remove('hidden');
+    }
+    function closeRentalModal() {
+      document.getElementById('rentalModal').classList.add('hidden');
+    }
+    function saveRental() {
+      const date = document.getElementById('rentalDate').value || todayISO();
+      const amount = Math.abs(parseFloat(document.getElementById('rentalAmount').value) || 250);
+      const note = document.getElementById('rentalNote').value.trim() || 'Weekly Vehicle Rental';
+      state.jobs.unshift({
+        id: 'rent_' + Date.now(),
+        type: 'rental',
+        date,
+        customer: note,
+        desc: 'Weekly vehicle rental deduction',
+        gross: 0, parts: 0, tip: 0,
+        payment: 'deduction',
+        rate: 0, ccFee: 0, commission: 0,
+        balanceImpact: -amount,
+        settled: false,
+        settledAt: null
+      });
+      closeRentalModal();
+      saveState();
+      showToast(i18n[prefs.lang].toastSaved);
+    }
+
+    // ==================== SETTLEMENTS ====================
+    function promptSettleBalance() {
+      const unsettled = state.jobs.filter(j => !j.settled);
+      if (unsettled.length === 0) return;
+      const total = unsettled.reduce((sum, j) => sum + j.balanceImpact, 0);
+      openConfirm(
+        i18n[prefs.lang].btnSettleBalance,
+        `${i18n[prefs.lang].unsettledJobsCount}: ${unsettled.length} • ${fmtUSD(total)}`,
+        () => {
+          const now = new Date().toISOString();
+          unsettled.forEach(j => { j.settled = true; j.settledAt = now; });
+          state.settlements.unshift({
+            id: 'set_' + Date.now(),
+            kind: 'balance',
+            amount: +total.toFixed(2),
+            count: unsettled.length,
+            date: now
+          });
+          saveState();
+          showToast(i18n[prefs.lang].toastSettled);
+        }
+      );
+    }
+
+    function promptSettleReimbursements() {
+      const unsettled = state.reimbursements.filter(r => !r.settled);
+      if (unsettled.length === 0) return;
+      const total = unsettled.reduce((sum, r) => sum + r.amount, 0);
+      openConfirm(
+        i18n[prefs.lang].btnSettleReimb,
+        `${unsettled.length} items • ${fmtUSD(total)}`,
+        () => {
+          const now = new Date().toISOString();
+          unsettled.forEach(r => { r.settled = true; r.settledAt = now; });
+          state.settlements.unshift({
+            id: 'setr_' + Date.now(),
+            kind: 'reimbursements',
+            amount: +total.toFixed(2),
+            count: unsettled.length,
+            date: now
+          });
+          saveState();
+          showToast(i18n[prefs.lang].toastSettled);
+        }
+      );
+    }
+
+    // ==================== REIMBURSEMENTS CRUD ====================
+    function saveReimbursement(e) {
+      e.preventDefault();
+      state.reimbursements.unshift({
+        id: 'reimb_' + Date.now(),
+        date: document.getElementById('reimbDate').value,
+        title: document.getElementById('reimbTitle').value.trim(),
+        amount: parseFloat(document.getElementById('reimbAmount').value) || 0,
+        settled: false,
+        settledAt: null
+      });
+      document.getElementById('reimbTitle').value = '';
+      document.getElementById('reimbAmount').value = '';
+      saveState();
+      showToast(i18n[prefs.lang].toastSaved);
+    }
+
+    function deleteReimbursement(id) {
+      openConfirm('Delete Expense', 'Remove this reimbursement entry?', () => {
+        state.reimbursements = state.reimbursements.filter(r => r.id !== id);
+        saveState();
+      });
+    }
+
+    // ==================== FUEL CRUD ====================
+    function saveFuel(e) {
+      e.preventDefault();
+      state.fuel.unshift({
+        id: 'fuel_' + Date.now(),
+        date: document.getElementById('fuelDate').value,
+        cost: parseFloat(document.getElementById('fuelCost').value) || 0,
+        gallons: parseFloat(document.getElementById('fuelGallons').value) || 0,
+        odo: parseInt(document.getElementById('fuelOdo').value) || 0,
+        notes: document.getElementById('fuelNotes').value.trim()
+      });
+      document.getElementById('fuelCost').value = '';
+      document.getElementById('fuelGallons').value = '';
+      document.getElementById('fuelOdo').value = '';
+      document.getElementById('fuelNotes').value = '';
+      saveState();
+      showToast(i18n[prefs.lang].toastSaved);
+    }
+
+    function deleteFuel(id) {
+      openConfirm('Delete Fill-Up', 'Remove this fuel log?', () => {
+        state.fuel = state.fuel.filter(f => f.id !== id);
+        saveState();
+      });
+    }
+
+    // ==================== FILTERS ====================
+    function setTimeframe(tf) {
+      currentTimeframe = tf;
+      document.querySelectorAll('.tf-btn').forEach(btn => {
+        const active = btn.dataset.tf === tf;
+        btn.className = active
+          ? 'tf-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm transition'
+          : 'tf-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-400 transition';
+      });
+      renderDashboard();
+    }
+
+    function setJobFilter(f) {
+      currentJobFilter = f;
+      document.querySelectorAll('.jf-btn').forEach(btn => {
+        const active = btn.dataset.jf === f;
+        btn.className = active
+          ? 'jf-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm transition'
+          : 'jf-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-400 transition';
+      });
+      renderJobsList();
+    }
+
+    function isInTimeframe(dateStr, tf) {
+      const now = new Date();
+      const d = new Date(dateStr + 'T12:00:00');
+      if (tf === 'daily') return d.toDateString() === now.toDateString();
+      if (tf === 'weekly') {
+        const diff = (now - d) / (1000 * 60 * 60 * 24);
+        return diff >= 0 && diff <= 7;
+      }
+      if (tf === 'monthly') return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+      if (tf === 'yearly') return d.getFullYear() === now.getFullYear();
+      return true;
+    }
+
+    // ==================== RENDERING ====================
+    function renderAll() {
+      renderDashboard();
+      renderJobsList();
+      renderReimbursements();
+      renderFuel();
+      renderSettlementHistory();
+    }
+
+    function renderDashboard() {
+      const unsettled = state.jobs.filter(j => !j.settled);
+      const openBalance = unsettled.reduce((s, j) => s + j.balanceImpact, 0);
+      const openReimb = state.reimbursements.filter(r => !r.settled).reduce((s, r) => s + r.amount, 0);
+
+      const hero = document.getElementById('heroBalanceCard');
+      const hint = document.getElementById('heroBalanceHint');
+      const dict = i18n[prefs.lang];
+
+      document.getElementById('heroBalanceValue').textContent = fmtUSD(openBalance);
+      document.getElementById('unsettledCountBadge').textContent = unsettled.length;
+      document.getElementById('heroReimbValue').textContent = fmtUSD(openReimb);
+
+      if (openBalance > 0.005) {
+        hero.className = 'rounded-3xl p-6 sm:p-7 text-white shadow-xl bg-gradient-to-br from-emerald-600 to-teal-700 transition-all';
+        hint.textContent = dict.hintOwedToYou;
+      } else if (openBalance < -0.005) {
+        hero.className = 'rounded-3xl p-6 sm:p-7 text-white shadow-xl bg-gradient-to-br from-rose-600 to-red-700 transition-all';
+        hint.textContent = dict.hintYouOwe;
+      } else {
+        hero.className = 'rounded-3xl p-6 sm:p-7 text-white shadow-xl bg-gradient-to-br from-slate-700 to-slate-800 transition-all';
+        hint.textContent = dict.hintEven;
+      }
+
+      const periodItems = state.jobs.filter(j => isInTimeframe(j.date, currentTimeframe));
+      const sum = (fn) => periodItems.reduce((s, j) => s + fn(j), 0);
+
+      document.getElementById('kpiCommission').textContent = fmtUSD(sum(j => j.type === 'job' ? j.commission : 0));
+      document.getElementById('kpiGross').textContent = fmtUSD(sum(j => j.type === 'job' ? j.gross : 0));
+      document.getElementById('kpiTips').textContent = fmtUSD(sum(j => j.type === 'job' ? j.tip : 0));
+      document.getElementById('kpiParts').textContent = fmtUSD(sum(j => j.type === 'job' ? j.parts : 0));
+      document.getElementById('kpiCCFees').textContent = fmtUSD(sum(j => j.type === 'job' ? j.ccFee : 0));
+      document.getElementById('kpiRental').textContent = fmtUSD(sum(j => j.type === 'rental' ? Math.abs(j.balanceImpact) : 0));
+
+      const recentEl = document.getElementById('recentActivityList');
+      const recent = state.jobs.slice(0, 5);
+      if (recent.length === 0) {
+        recentEl.innerHTML = `<p class="text-sm text-slate-400 text-center py-4">${dict.noItems}</p>`;
+      } else {
+        recentEl.innerHTML = recent.map(j => renderJobRowHTML(j, true)).join('');
+      }
+    }
+
+    function renderJobRowHTML(j, compact = false) {
+      const dict = i18n[prefs.lang];
+      const isRental = j.type === 'rental';
+      const impactClass = j.balanceImpact >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400';
+      const payBadgeColor = j.payment === 'cash'
+        ? 'bg-rose-100 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300'
+        : j.payment === 'zelle'
+          ? 'bg-purple-100 text-purple-700 dark:bg-purple-950/70 dark:text-purple-300'
+          : 'bg-blue-100 text-blue-700 dark:bg-blue-950/70 dark:text-blue-300';
+
+      return `
+        <div class="app-card p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${j.settled ? 'opacity-70' : ''}">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-bold text-sm">${isRental ? '🚐 ' : ''}${escapeHtml(j.customer)}</span>
+              ${!isRental ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${payBadgeColor} uppercase">${j.payment}</span>` : ''}
+              ${!isRental ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${j.rate}%</span>` : ''}
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${j.settled ? 'bg-slate-200 dark:bg-slate-800 text-slate-500' : 'bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300'}">${j.settled ? dict.settledBadge : dict.unsettledBadge}</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              ${j.date}${j.desc ? ' • ' + escapeHtml(j.desc) : ''}
+              ${!isRental ? ` • Gross ${fmtUSD(j.gross)}${j.parts ? ' | Parts ' + fmtUSD(j.parts) : ''}${j.tip ? ' | Tip ' + fmtUSD(j.tip) : ''}` : ''}
+            </p>
+          </div>
+          <div class="flex items-center justify-between sm:justify-end gap-3">
+            <div class="text-left sm:text-right">
+              <p class="text-base font-extrabold tabular-nums ${impactClass}">${j.balanceImpact >= 0 ? '+' : ''}${fmtUSD(j.balanceImpact)}</p>
+              ${!isRental ? `<p class="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">${dict.kpiCommission}: ${fmtUSD(j.commission)}</p>` : ''}
+            </div>
+            ${!compact ? `
+              <div class="flex gap-1.5">
+                ${!isRental ? `<button onclick="editJob('${j.id}')" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs" title="Edit">✏️</button>` : ''}
+                <button onclick="deleteJob('${j.id}')" class="p-2 rounded-lg bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 text-xs" title="Delete">🗑️</button>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderJobsList() {
+      const q = (document.getElementById('jobSearch').value || '').toLowerCase();
+      const filtered = state.jobs.filter(j => {
+        if (currentJobFilter === 'unsettled' && j.settled) return false;
+        if (currentJobFilter === 'settled' && !j.settled) return false;
+        if (q && !`${j.customer} ${j.desc}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      const el = document.getElementById('jobsList');
+      el.innerHTML = filtered.length
+        ? filtered.map(j => renderJobRowHTML(j, false)).join('')
+        : `<div class="app-card p-8 text-center text-sm text-slate-400">${i18n[prefs.lang].noItems}</div>`;
+    }
+
+    function renderReimbursements() {
+      const openTotal = state.reimbursements.filter(r => !r.settled).reduce((s, r) => s + r.amount, 0);
+      document.getElementById('reimbBalanceValue').textContent = fmtUSD(openTotal);
+      const dict = i18n[prefs.lang];
+      const el = document.getElementById('reimbList');
+      el.innerHTML = state.reimbursements.length
+        ? state.reimbursements.map(r => `
+            <div class="app-card p-4 flex items-center justify-between gap-3 ${r.settled ? 'opacity-65' : ''}">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-sm">${escapeHtml(r.title)}</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${r.settled ? 'bg-slate-200 dark:bg-slate-800 text-slate-500' : 'bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300'}">${r.settled ? dict.settledBadge : dict.unsettledBadge}</span>
+                </div>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${r.date}</p>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="text-base font-extrabold text-indigo-600 dark:text-indigo-400 tabular-nums">${fmtUSD(r.amount)}</span>
+                <button onclick="deleteReimbursement('${r.id}')" class="p-2 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-xs">🗑️</button>
+              </div>
+            </div>
+          `).join('')
+        : `<div class="app-card p-8 text-center text-sm text-slate-400">${dict.noItems}</div>`;
+    }
+
+    function renderFuel() {
+      const monthTotal = state.fuel.filter(f => isInTimeframe(f.date, 'monthly')).reduce((s, f) => s + f.cost, 0);
+      const allTotal = state.fuel.reduce((s, f) => s + f.cost, 0);
+      document.getElementById('fuelMonthTotal').textContent = fmtUSD(monthTotal);
+      document.getElementById('fuelAllTimeTotal').textContent = fmtUSD(allTotal);
+
+      const el = document.getElementById('fuelList');
+      el.innerHTML = state.fuel.length
+        ? state.fuel.map(f => `
+            <div class="app-card p-4 flex items-center justify-between gap-3">
+              <div>
+                <p class="font-bold text-sm">⛽ ${f.date}${f.notes ? ' — ' + escapeHtml(f.notes) : ''}</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  ${f.gallons ? f.gallons + ' gal' : ''}${f.odo ? (f.gallons ? ' • ' : '') + f.odo.toLocaleString() + ' mi' : ''}
+                </p>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="text-base font-extrabold text-amber-600 dark:text-amber-400 tabular-nums">${fmtUSD(f.cost)}</span>
+                <button onclick="deleteFuel('${f.id}')" class="p-2 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-xs">🗑️</button>
+              </div>
+            </div>
+          `).join('')
+        : `<div class="app-card p-8 text-center text-sm text-slate-400">${i18n[prefs.lang].noItems}</div>`;
+    }
+
+    function renderSettlementHistory() {
+      const el = document.getElementById('settlementHistoryList');
+      el.innerHTML = state.settlements.length
+        ? state.settlements.map(s => `
+            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-100 dark:bg-slate-800/70 text-sm">
+              <div>
+                <span class="font-bold">${s.kind === 'balance' ? '💼 Balance Settlement' : '🧾 Reimbursements Settlement'}</span>
+                <p class="text-xs text-slate-500">${new Date(s.date).toLocaleString()} • ${s.count} items</p>
+              </div>
+              <span class="font-extrabold tabular-nums">${fmtUSD(s.amount)}</span>
+            </div>
+          `).join('')
+        : `<p class="text-xs text-slate-400">${i18n[prefs.lang].noItems}</p>`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    // ==================== BACKUP & EXPORT ====================
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `subtrack-pro-backup-${todayISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (parsed && Array.isArray(parsed.jobs)) {
+            state = {
+              jobs: parsed.jobs || [],
+              reimbursements: parsed.reimbursements || [],
+              fuel: parsed.fuel || [],
+              settlements: parsed.settlements || []
+            };
+            saveState();
+            showToast(i18n[prefs.lang].toastImported);
+          }
+        } catch (err) {
+          showToast('Invalid JSON file.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function exportJobsCSV() {
+      const headers = ['Date','Type','Customer','Description','Payment','Gross','Parts','CC_Fee','Rate_%','Commission','Tip','Balance_Impact','Settled'];
+      const rows = state.jobs.map(j => [
+        j.date, j.type, `"${(j.customer||'').replace(/"/g,'""')}"`, `"${(j.desc||'').replace(/"/g,'""')}"`,
+        j.payment, j.gross, j.parts, j.ccFee, j.rate, j.commission, j.tip, j.balanceImpact, j.settled ? 'Yes' : 'No'
+      ].join(','));
+      const csv = [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `subtrack-jobs-${todayISO()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function promptClearAll() {
+      openConfirm('Reset All Data', 'This will permanently delete all jobs, reimbursements, fuel logs, and history from this device.', () => {
+        state = { jobs: [], reimbursements: [], fuel: [], settlements: [] };
+        saveState();
+        showToast('All data cleared.');
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
