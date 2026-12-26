@@ -260,13 +260,17 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5" data-i18n="lblPaymentMethod">Payment Method</label>
-              <div class="grid grid-cols-3 gap-2">
+              <div class="grid grid-cols-4 gap-2">
                 <button type="button" onclick="selectPayment('credit')" data-pay="credit" class="pay-btn py-2.5 px-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 transition" data-i18n="payCredit">Credit (3%)</button>
                 <button type="button" onclick="selectPayment('zelle')" data-pay="zelle" class="pay-btn py-2.5 px-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 transition" data-i18n="payZelle">Zelle</button>
                 <button type="button" onclick="selectPayment('cash')" data-pay="cash" class="pay-btn py-2.5 px-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 transition" data-i18n="payCash">Cash</button>
+                <button type="button" onclick="selectPayment('split')" data-pay="split" class="pay-btn py-2.5 px-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700">Split</button>
               </div>
-            </div>
-
+            </div><div id="splitPaymentFields" class="hidden grid grid-cols-2 gap-2 mt-2">
+  <input type="number" step="0.01" min="0" id="splitCash" placeholder="Cash ($)" oninput="updateJobPreview()" class="input-field" />
+  <input type="number" step="0.01" min="0" id="splitCredit" placeholder="Credit ($)" oninput="updateJobPreview()" class="input-field" />
+</div>
+</div>
             <div>
               <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5" data-i18n="lblCommRate">Commission Rate (%)</label>
               <div class="flex gap-2">
@@ -814,6 +818,7 @@
           ? 'pay-btn py-2.5 px-2 rounded-xl text-xs font-bold border-2 border-blue-600 bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 transition'
           : 'pay-btn py-2.5 px-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 transition';
       });
+      document.getElementById('splitPaymentFields')?.classList.toggle('hidden', method !== 'split');
       updateJobPreview();
     }
 
@@ -843,9 +848,13 @@
 
     function updateJobPreview() {
       const gross = parseFloat(document.getElementById('jobGross').value) || 0;
-      const parts = parseFloat(document.getElementById('jobParts').value) || 0;
-      const tip = parseFloat(document.getElementById('jobTip').value) || 0;
-      const res = calculateJobMath(gross, parts, tip, selectedPayment, selectedRate);
+  const parts = parseFloat(document.getElementById('jobParts').value) || 0;
+  const tip = parseFloat(document.getElementById('jobTip').value) || 0;
+  const splitCash = parseFloat(document.getElementById('splitCash')?.value) || 0;
+  const splitCredit = parseFloat(document.getElementById('splitCredit')?.value) || 0;
+  const res = selectedPayment === 'split'
+    ? calculateSplitJobMath(gross, parts, tip, selectedPayment, selectedRate, splitCash, splitCredit)
+    : calculateJobMath(gross, parts, tip, selectedPayment, selectedRate);
 
       document.getElementById('prevCCFee').textContent = fmtUSD(res.ccFee);
       document.getElementById('prevComm').textContent = fmtUSD(res.commission);
